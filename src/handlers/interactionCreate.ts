@@ -20,7 +20,11 @@ import {
   updateCalendarEvent,
   findSimilarEvents,
 } from "../services/calendarService.js";
-import { PENDING_EVENT_TIMEOUT_MINUTES } from "../config/constants.js";
+import {
+  CALENDAR_SITE_LINE,
+  CALENDAR_SITE_URL,
+  PENDING_EVENT_TIMEOUT_MINUTES,
+} from "../config/constants.js";
 import type { EventInfo, PendingEvent, SimilarEvent } from "../types/index.js";
 import {
   getPendingEvent,
@@ -49,7 +53,7 @@ const SELECT_PREFIX = {
   OVERWRITE_TARGET: "event_ow_select_",
 } as const;
 
-const CALENDAR_URL = "https://icler-calendar.vercel.app/";
+const OPEN_CALENDAR_LINK = `📅 [カレンダーを開く](<${CALENDAR_SITE_URL}>)`;
 
 // ボタン連打による重複登録を防ぐ
 const inFlightEventIds = new Set<string>();
@@ -158,7 +162,7 @@ function formatSimilarEventsWarning(similarEvents: SimilarEvent[]): string {
     return `• ${stripMarkdownBold(event.title)} (${event.startTime})${locationText}`;
   });
 
-  return `⚠️ 以下の類似イベントが既に登録されています:\n\n${eventLines.join("\n\n")}\n\nそれでも登録しますか？`;
+  return `⚠️ 以下の類似イベントが既に登録されています:\n\n${eventLines.join("\n\n")}\n\nそれでも登録しますか？\n\n${CALENDAR_SITE_LINE}`;
 }
 
 /**
@@ -341,7 +345,7 @@ async function registerEventToCalendar(
 
     const eventDetails = formatEventInfoForMessage(pending.eventInfo);
     await interaction.followUp({
-      content: `✅ カレンダーに登録しました\n\n${eventDetails}\n\n📅 [カレンダーを開く](${CALENDAR_URL})${buildSurveySuffix()}`,
+      content: `✅ カレンダーに登録しました\n\n${eventDetails}\n\n${OPEN_CALENDAR_LINK}${buildSurveySuffix()}`,
       flags: MessageFlags.Ephemeral,
     });
 
@@ -627,7 +631,7 @@ async function overwriteEventOnCalendar(
 
     const eventDetails = formatEventInfoForMessage(pending.eventInfo);
     await interaction.followUp({
-      content: `✅ 既存イベントを上書き更新しました\n\n${eventDetails}\n\n📅 [カレンダーを開く](${CALENDAR_URL})${buildSurveySuffix()}`,
+      content: `✅ 既存イベントを上書き更新しました\n\n${eventDetails}\n\n${OPEN_CALENDAR_LINK}${buildSurveySuffix()}`,
       flags: MessageFlags.Ephemeral,
     });
 

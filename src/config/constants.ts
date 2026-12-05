@@ -17,3 +17,9 @@ export const MESSAGE_UPDATE_MAX_AGE_MS = 5 * 60 * 1000;
 
 /** 抽出イベント日付の過去許容範囲（ミリ秒）: 24時間 */
 export const EVENT_START_MAX_PAST_MS = 24 * 60 * 60 * 1000;
+
+/** カレンダーのサイトの URL */
+export const CALENDAR_SITE_URL = "https://icler-calendar.vercel.app/";
+
+/** イベント情報を載せる返信に添える案内行。<> で囲み、Discord のリンクプレビューで返信が長くなるのを防ぐ */
+export const CALENDAR_SITE_LINE = `🗓️ カレンダー: <${CALENDAR_SITE_URL}>`;

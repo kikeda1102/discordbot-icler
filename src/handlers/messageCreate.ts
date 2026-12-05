@@ -38,7 +38,10 @@ import {
   registerAwaiting,
   removeAwaiting,
 } from "../stores/awaitingEmbeds.js";
-import { EMBED_FALLBACK_TIMEOUT_MS } from "../config/constants.js";
+import {
+  CALENDAR_SITE_LINE,
+  EMBED_FALLBACK_TIMEOUT_MS,
+} from "../config/constants.js";
 
 /** イベント抽出処理の結果分類 */
 export type ExtractionOutcome = "success" | "notEvent" | "failure";
@@ -97,6 +100,8 @@ function buildConfirmationContent(
 
   lines.push("");
   lines.push(`元のツイート: ${originalUrl}`);
+  lines.push("");
+  lines.push(CALENDAR_SITE_LINE);
 
   return lines.join("\n");
 }
