@@ -21,5 +21,5 @@ export const EVENT_START_MAX_PAST_MS = 24 * 60 * 60 * 1000;
 /** カレンダーのサイトの URL */
 export const CALENDAR_SITE_URL = "https://icler-calendar.vercel.app/";
 
-/** イベント情報を載せる返信に添える案内行。<> で囲み、Discord のリンクプレビューで返信が長くなるのを防ぐ */
-export const CALENDAR_SITE_LINE = `🗓️ カレンダー: <${CALENDAR_SITE_URL}>`;
+/** イベント情報を載せる返信に添える案内行。URL は <> で囲まず、Discord のリンクプレビューを表示させる */
+export const CALENDAR_SITE_LINE = `🗓️ ICLerクラブイベントカレンダー: ${CALENDAR_SITE_URL}`;
