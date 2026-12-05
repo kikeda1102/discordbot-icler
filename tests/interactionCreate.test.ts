@@ -34,7 +34,10 @@ vi.mock("../src/utils/survey.js", () => ({
 import { registerInteractionHandler } from "../src/handlers/interactionCreate.js";
 import { getPendingEvent } from "../src/stores/pendingEvents.js";
 import { unmarkProcessed } from "../src/stores/processedMessages.js";
-import { createCalendarEvent } from "../src/services/calendarService.js";
+import {
+  createCalendarEvent,
+  findSimilarEvents,
+} from "../src/services/calendarService.js";
 import type { PendingEvent } from "../src/types/index.js";
 
 type InteractionHandler = (interaction: Interaction) => void;
@@ -242,5 +245,76 @@ describe("interactionCreate 登録ボタン", () => {
 
     resolveCalendar!({ success: true, data: "cal-event-id" });
     await flushPromises();
+  });
+});
+
+describe("interactionCreate の返信本文", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const NO_BOLD = expect.not.stringMatching(/\*\*|__/);
+
+  it("使い方の説明に太字記法が含まれない", async () => {
+    const handler = setupHandler();
+    const interaction = createMockButtonInteraction("event_help", OWNER_USER_ID);
+
+    handler(interaction);
+    await flushPromises();
+
+    expect(interaction.reply).toHaveBeenCalledWith(
+      expect.objectContaining({ content: NO_BOLD }),
+    );
+  });
+
+  it("登録完了の本文に太字記法が含まれない", async () => {
+    const pending = createPendingEvent();
+    pending.eventInfo.title = "**テストイベント**";
+    vi.mocked(getPendingEvent).mockReturnValue(pending);
+    vi.mocked(createCalendarEvent).mockResolvedValue({
+      success: true,
+      data: "cal-event-id",
+    });
+
+    const handler = setupHandler();
+    const interaction = createMockButtonInteraction(
+      "event_register_evt-1",
+      OWNER_USER_ID,
+    );
+
+    handler(interaction);
+    await flushPromises();
+
+    expect(interaction.followUp).toHaveBeenCalledWith(
+      expect.objectContaining({ content: NO_BOLD }),
+    );
+  });
+
+  it("類似イベントの警告に太字記法が含まれない", async () => {
+    vi.mocked(getPendingEvent).mockReturnValue(createPendingEvent());
+    vi.mocked(findSimilarEvents).mockResolvedValueOnce({
+      success: true,
+      data: [
+        {
+          id: "similar-1",
+          title: "**類似イベント**",
+          startTime: "2026年7月12日",
+          location: "__Club XYZ__",
+        },
+      ],
+    });
+
+    const handler = setupHandler();
+    const interaction = createMockButtonInteraction(
+      "event_register_evt-1",
+      OWNER_USER_ID,
+    );
+
+    handler(interaction);
+    await flushPromises();
+
+    expect(interaction.editReply).toHaveBeenLastCalledWith(
+      expect.objectContaining({ content: NO_BOLD }),
+    );
   });
 });

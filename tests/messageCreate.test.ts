@@ -130,6 +130,39 @@ const setupHandler = (): MessageHandler => {
 const flushAsync = (): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, 0));
 
+describe("確認メッセージの本文", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("抽出結果に太字記法が混ざっていても本文には含まれない", async () => {
+    vi.mocked(extractEventFromMessage).mockResolvedValue({
+      success: true,
+      data: {
+        ...SUCCESS_RESULT.data,
+        title: "**テストイベント**",
+        location: "__Club XYZ__",
+      },
+    });
+
+    const handler = setupHandler();
+    const message = createMockMessage(URL_1);
+    handler(message);
+    await flushAsync();
+
+    expect(message.reply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.not.stringMatching(/\*\*|__/),
+      }),
+    );
+    expect(message.reply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.stringContaining("📌 タイトル: テストイベント\n"),
+      }),
+    );
+  });
+});
+
 describe("shouldUnmarkProcessed", () => {
   it("全て failure なら true", () => {
     expect(shouldUnmarkProcessed(["failure", "failure"])).toBe(true);

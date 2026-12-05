@@ -19,6 +19,7 @@ import {
 } from "../services/eventExtractor.js";
 import { logger } from "../utils/logger.js";
 import { formatDateTimeJapanese } from "../utils/dateFormatter.js";
+import { stripMarkdownBold } from "../utils/markdown.js";
 import type { EventInfo, SerializedEmbed } from "../types/index.js";
 import {
   addPendingEvent,
@@ -78,20 +79,20 @@ function buildConfirmationContent(
 ): string {
   const lines: string[] = ["📋 イベント情報を検出しました\n"];
 
-  lines.push(`**タイトル:** ${eventInfo.title}`);
+  lines.push(`📌 タイトル: ${stripMarkdownBold(eventInfo.title)}`);
 
   const isAllDay = eventInfo.isAllDay === true;
   if (isAllDay) {
     const startDateStr = formatDateTimeJapanese(eventInfo.startTime, true);
-    lines.push(`**日付:** ${startDateStr} ※時間不明`);
+    lines.push(`📅 日付: ${startDateStr} ※時間不明`);
   } else {
     const startStr = formatDateTimeJapanese(eventInfo.startTime, false);
     const endStr = formatDateTimeJapanese(eventInfo.endTime, false);
-    lines.push(`**日時:** ${startStr} 〜 ${endStr}`);
+    lines.push(`📅 日時: ${startStr} 〜 ${endStr}`);
   }
 
   if (eventInfo.location !== undefined && eventInfo.location !== "") {
-    lines.push(`**場所:** ${eventInfo.location}`);
+    lines.push(`📍 場所: ${stripMarkdownBold(eventInfo.location)}`);
   }
 
   lines.push("");
@@ -192,7 +193,7 @@ async function handleCorrectionReply(
 
   if (!result.success) {
     await message.reply({
-      content: `❌ 再抽出に失敗しました: ${result.reason}`,
+      content: `❌ 再抽出に失敗しました: ${stripMarkdownBold(result.reason)}`,
     });
     return;
   }

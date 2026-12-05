@@ -32,6 +32,7 @@ import { unmarkProcessed } from "../stores/processedMessages.js";
 import { logger } from "../utils/logger.js";
 import { formatDateTimeJapanese } from "../utils/dateFormatter.js";
 import { buildSurveySuffix } from "../utils/survey.js";
+import { stripMarkdownBold } from "../utils/markdown.js";
 
 /** ボタンの customId プレフィックス */
 const BUTTON_PREFIX = {
@@ -58,7 +59,7 @@ const inFlightEventIds = new Set<string>();
  */
 function formatEventInfoForMessage(eventInfo: EventInfo): string {
   const isAllDay = eventInfo.isAllDay === true;
-  const lines: string[] = [`**${eventInfo.title}**`];
+  const lines: string[] = [`📌 ${stripMarkdownBold(eventInfo.title)}`];
 
   // 日時
   const dateStr = formatDateTimeJapanese(eventInfo.startTime, isAllDay);
@@ -66,26 +67,26 @@ function formatEventInfoForMessage(eventInfo: EventInfo): string {
 
   // 場所
   if (eventInfo.location !== undefined && eventInfo.location !== "") {
-    lines.push(`📍 ${eventInfo.location}`);
+    lines.push(`📍 ${stripMarkdownBold(eventInfo.location)}`);
   }
 
   return lines.join("\n");
 }
 
 /** 使い方の説明テキスト */
-const HELP_TEXT = `📖 **使い方**
+const HELP_TEXT = `📖 使い方
 
-**ボタン操作:**
+🔘 ボタン操作
 • 「登録する」→ Google カレンダーにイベントを登録
 • 「キャンセル」→ 登録せずにキャンセル
 
-**修正方法:**
-この確認メッセージに**返信**すると、修正指示として処理されます。
+✏️ 修正方法
+この確認メッセージに返信すると、修正指示として処理されます。
 例: 「時間は22:00からです」「場所はClub XYZです」
 
-**注意:**
-• ボタン操作と修正は**投稿者のみ**が行えます
-• **${PENDING_EVENT_TIMEOUT_MINUTES}分**経過するとタイムアウトします`;
+⚠️ 注意
+• ボタン操作と修正は投稿者のみが行えます
+• ${PENDING_EVENT_TIMEOUT_MINUTES}分経過するとタイムアウトします`;
 
 /**
  * インタラクションを処理する
@@ -151,8 +152,10 @@ async function handleHelpButton(interaction: ButtonInteraction): Promise<void> {
 function formatSimilarEventsWarning(similarEvents: SimilarEvent[]): string {
   const eventLines = similarEvents.map((event) => {
     const locationText =
-      event.location !== undefined ? `\n  場所: ${event.location}` : "";
-    return `• **${event.title}** (${event.startTime})${locationText}`;
+      event.location !== undefined
+        ? `\n  場所: ${stripMarkdownBold(event.location)}`
+        : "";
+    return `• ${stripMarkdownBold(event.title)} (${event.startTime})${locationText}`;
   });
 
   return `⚠️ 以下の類似イベントが既に登録されています:\n\n${eventLines.join("\n\n")}\n\nそれでも登録しますか？`;
@@ -352,7 +355,7 @@ async function registerEventToCalendar(
   } else {
     // 失敗時はメッセージを残してエラーを表示
     await interaction.editReply({
-      content: `❌ 登録に失敗しました: ${result.reason}${buildSurveySuffix()}`,
+      content: `❌ 登録に失敗しました: ${stripMarkdownBold(result.reason)}${buildSurveySuffix()}`,
       components: [],
     });
 
@@ -638,7 +641,7 @@ async function overwriteEventOnCalendar(
     });
   } else {
     await interaction.editReply({
-      content: `❌ 上書き更新に失敗しました: ${result.reason}${buildSurveySuffix()}`,
+      content: `❌ 上書き更新に失敗しました: ${stripMarkdownBold(result.reason)}${buildSurveySuffix()}`,
       components: [],
     });
 
